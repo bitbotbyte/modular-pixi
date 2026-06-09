@@ -1,0 +1,60 @@
+name: Pin Modular lockfiles
+
+on:
+  workflow_call:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      base_branch:
+        required: false
+        type: string
+        default: main
+      bot_branch:
+        required: false
+        type: string
+        default: bitbot/pin-modular-lockfiles
+      packages:
+        required: false
+        type: string
+        default: "mojo max"
+      update_command:
+        required: false
+        type: string
+        default: "pixi update mojo max --no-install"
+      test_command:
+        required: false
+        type: string
+        default: ""
+    secrets:
+      bot_token:
+        required: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    env:
+      TARGET_REPO: ${{ inputs.target_repo }}
+      BASE_BRANCH: ${{ inputs.base_branch }}
+      BOT_BRANCH: ${{ inputs.bot_branch }}
+      PACKAGES: ${{ inputs.packages }}
+      UPDATE_COMMAND: ${{ inputs.update_command }}
+      TEST_COMMAND: ${{ inputs.test_command }}
+      GH_TOKEN: ${{ secrets.bot_token }}
+
+    steps:
+      - name: Checkout modular-pixi
+        uses: actions/checkout@v5
+        with:
+          repository: bitbotbyte/modular-pixi
+
+      - name: Install Pixi
+        uses: prefix-dev/setup-pixi@v0.9.5
+        with:
+          pixi-version: latest
+          cache: false
+          run-install: false
+
+      - name: Update target repo
+        run: bash scripts/update_repo.sh
